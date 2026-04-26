@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Abdelrahman Essmat | Systems Analyst</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#070b1a;
+  --glass:rgba(255,255,255,.06);
+  --stroke:rgba(255,255,255,.15);
+  --c1:#00f0ff;
+  --c2:#ff2e88;
+  --c3:#ffb300;
+}
+
+*{box-sizing:border-box}
+
+html,body{
+  margin:0;
+  background:var(--bg);
+  color:#fff;
+  font-family:"DM Sans",system-ui,Arial,sans-serif;
+  scroll-behavior:smooth;
+  overflow-x:hidden;
+}
+
+/* loader */
+#loader{
+  position:fixed;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#000;
+  z-index:9999;
+  flex-direction:column;
+  gap:16px;
+  transition:opacity .35s ease;
+}
+
+#loader.hide{
+  opacity:0;
+  pointer-events:none;
+}
+
+#loader .logo{
+  font-family:Syne,sans-serif;
+  font-size:40px;
+  letter-spacing:2px;
+}
+
+#loader .bar{
+  width:220px;
+  height:6px;
+  background:#111;
+  border-radius:6px;
+  overflow:hidden;
+}
+
+#loader .bar span{
+  display:block;
+  height:100%;
+  width:100%;
+  background:linear-gradient(90deg,var(--c1),var(--c2),var(--c3));
+  transform:translateX(-100%);
+  animation:ld 2s linear forwards;
+}
+
+@keyframes ld{to{transform:translateX(0)}}
+
+/* canvas bg */
+canvas{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:-1;
+}
+
+/* cursor */
+.cursor,.ring{
+  position:fixed;
+  pointer-events:none;
+  border-radius:50%;
+}
+
+.cursor{
+  width:8px;
+  height:8px;
+  background:var(--c1);
+  z-index:9998;
+}
+
+.ring{
+  width:28px;
+  height:28px;
+  border:2px solid var(--c1);
+  z-index:9997;
+  opacity:.6;
+}
+
+/* navbar */
+nav{
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:18px 10%;
+  z-index:1000;
+  background:linear-gradient(180deg,rgba(0,0,0,.5),rgba(0,0,0,.12));
+  backdrop-filter:blur(10px);
+  transform:translateY(-20px);
+  opacity:0;
+  animation:navIn .6s ease .6s forwards;
+}
+
+@keyframes navIn{to{transform:none;opacity:1}}
+
+nav .logo{font-family:Syne,sans-serif}
+
+nav a{
+  color:#fff;
+  text-decoration:none;
+  margin-left:18px;
+  position:relative;
+  opacity:.85;
+}
+
+nav a:after{
+  content:"";
+  position:absolute;
+  left:0;
+  bottom:-4px;
+  height:2px;
+  width:0;
+  background:var(--c1);
+  transition:.3s;
+}
+
+nav a:hover:after{width:100%}
+
+/* hero */
+.hero{
+  min-height:100vh;
+  display:grid;
+  grid-template-columns:1.1fr .9fr;
+  align-items:center;
+  gap:44px;
+  padding:100px 10% 70px;
+}
+
+.badge{
+  display:inline-block;
+  padding:6px 12px;
+  border:1px solid var(--stroke);
+  border-radius:999px;
+  margin-bottom:10px;
+}
+
+.name{
+  font-family:Syne,sans-serif;
+  font-size:72px;
+  line-height:1.05;
+  margin:8px 0;
+  background:linear-gradient(90deg,var(--c1),var(--c2),var(--c3));
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  animation:hue 6s linear infinite;
+}
+
+@keyframes hue{to{filter:hue-rotate(360deg)}}
+
+.role{
+  font-size:44px;
+  font-weight:600;
+  margin-top:6px;
+}
+
+.sub{
+  opacity:.75;
+  margin-top:10px;
+}
+
+.highlight{
+  color:var(--c1);
+  margin-top:10px;
+}
+
+.cta{
+  margin-top:18px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+}
+
+.btn{
+  padding:10px 16px;
+  border-radius:10px;
+  border:1px solid var(--stroke);
+  text-decoration:none;
+  color:#fff;
+}
+
+.btn.primary{
+  background:linear-gradient(90deg,var(--c1),var(--c2));
+  border:none;
+}
+
+.hero-visual{
+  position:relative;
+  min-height:350px;
+}
+
+.card3d{
+  width:280px;
+  height:320px;
+  margin-left:auto;
+  border-radius:18px;
+  border:1px solid var(--stroke);
+  background:var(--glass);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  transform-style:preserve-3d;
+  animation:float 6s ease-in-out infinite;
+}
+
+@keyframes float{50%{transform:translateY(-14px) rotateY(8deg)}}
+
+.card3d .big{
+  font-family:Syne,sans-serif;
+  font-size:42px;
+}
+
+.card3d .stat{
+  opacity:.8;
+  margin-top:6px;
+}
+
+.avatar{
+  position:relative;
+  width:240px;
+  height:240px;
+  margin:0 auto;
+  border-radius:20px;
+  overflow:hidden;
+  box-shadow:0 0 40px rgba(0,240,255,.35);
+  background:#fff;
+}
+
+.avatar img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+.ringDash{
+  position:absolute;
+  inset:10px;
+  border-radius:20px;
+  border:2px dashed rgba(255,255,255,.35);
+  animation:dashPulse 3s ease-in-out infinite;
+}
+
+@keyframes dashPulse{
+  50%{opacity:.35;transform:scale(.96)}
+}
+
+/* sections */
+section{padding:100px 10%}
+
+h2{
+  font-family:Syne,sans-serif;
+  font-size:38px;
+  margin:0 0 8px;
+}
+
+.desc{
+  opacity:.7;
+  margin-bottom:26px;
+}
+
+/* story */
+.story{max-width:920px}
+
+.story p,
+li{
+  line-height:1.75;
+}
+
+.quote{
+  margin-top:28px;
+  padding:18px 20px;
+  background:#0f1328;
+  border-left:4px solid var(--c1);
+  font-style:italic;
+}
+
+/* skills */
+.skill{margin:16px 0}
+
+.bar{
+  height:8px;
+  background:#1a1f3a;
+  border-radius:999px;
+  overflow:hidden;
+  margin-top:8px;
+}
+
+.fill{
+  height:100%;
+  width:0;
+  background:linear-gradient(90deg,var(--c1),var(--c2));
+  transition:width 1.2s ease;
+}
+
+.chips{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:10px;
+}
+
+.chip{
+  border:1px solid var(--stroke);
+  padding:6px 10px;
+  border-radius:999px;
+  transition:.2s;
+}
+
+.chip:hover{transform:translateY(-4px)}
+
+/* timeline */
+.timeline{
+  border-left:2px solid transparent;
+  border-image:linear-gradient(var(--c1),var(--c2)) 1;
+  padding-left:18px;
+}
+
+.t-item{
+  margin:18px 0;
+  padding:16px;
+  border:1px solid var(--stroke);
+  border-radius:12px;
+  background:var(--glass);
+  transform:translateX(-10px);
+  opacity:0;
+  transition:.6s;
+}
+
+.t-item.show{
+  transform:none;
+  opacity:1;
+}
+
+.t-item:hover{
+  transform:translateX(6px);
+  box-shadow:0 0 18px rgba(0,240,255,.25);
+}
+
+/* projects */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:16px;
+}
+
+.p-card{
+  border:1px solid var(--stroke);
+  border-radius:14px;
+  padding:16px;
+  background:var(--glass);
+  position:relative;
+  overflow:hidden;
+  transition:.25s;
+}
+
+.p-card:hover{transform:translateY(-6px)}
+
+.p-card:before{
+  content:"";
+  position:absolute;
+  left:-100%;
+  top:0;
+  height:3px;
+  width:100%;
+  background:linear-gradient(90deg,var(--c1),var(--c2),var(--c3));
+  transition:.4s;
+}
+
+.p-card:hover:before{left:0}
+
+.tags{
+  margin-top:10px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+}
+
+.tag{
+  border:1px solid var(--stroke);
+  padding:4px 8px;
+  border-radius:999px;
+  font-size:12px;
+}
+
+/* edu & contact */
+.cols{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:18px;
+}
+
+.c-card{
+  border:1px solid var(--stroke);
+  border-radius:12px;
+  padding:16px;
+  background:var(--glass);
+  transition:.25s;
+}
+
+.c-card:hover{transform:translateX(6px)}
+
+.ripples{
+  position:relative;
+  height:180px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.ripples .center{font-family:Syne,sans-serif}
+
+.r{
+  position:absolute;
+  border:2px solid var(--c1);
+  border-radius:50%;
+  animation:rip 2.4s infinite;
+}
+
+.r:nth-child(2){animation-delay:.8s}
+.r:nth-child(3){animation-delay:1.6s}
+
+@keyframes rip{
+  from{width:0;height:0;opacity:.8}
+  to{width:160px;height:160px;opacity:0}
+}
+
+/* responsive */
+@media(max-width:900px){
+  nav{
+    padding:16px 6%;
+    align-items:flex-start;
+    gap:12px;
+  }
+
+  nav div:last-child{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:flex-end;
+    gap:10px;
+  }
+
+  nav a{
+    margin-left:0;
+    font-size:14px;
+  }
+
+  .hero{
+    grid-template-columns:1fr;
+    gap:30px;
+    padding:110px 6% 60px;
+  }
+
+  .name{font-size:54px}
+  .role{font-size:36px}
+  section{padding:78px 6%}
+  .cols{grid-template-columns:1fr}
+
+  .hero-visual{
+    min-height:520px;
+    width:100%;
+  }
+
+  .card3d{
+    margin:24px auto 0;
+    position:relative !important;
+    right:auto !important;
+    bottom:auto !important;
+  }
+
+  .cursor,.ring{display:none}
+}
+
+@media(max-width:560px){
+  .name{font-size:42px}
+  .role{font-size:30px}
+  .card3d{width:100%;max-width:280px}
+}
+</style>
+</head>
+
+<body>
+
+<!-- loader -->
+<div id="loader">
+  <div class="logo">AE</div>
+  <div class="bar"><span></span></div>
+</div>
+
+<canvas id="bg"></canvas>
+<div class="cursor"></div><div class="ring"></div>
+
+<nav>
+  <div class="logo">Abdelrahman</div>
+  <div>
+    <a href="#skills">Skills</a>
+    <a href="#experience">Experience</a>
+    <a href="#projects">Projects</a>
+    <a href="#edu">Education</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div>
+    <div class="badge">Available for Immediate Start</div>
+    <div class="name">Abdelrahman Essmat</div>
+    <div class="role">Systems Analyst</div>
+    <div class="sub">Specializing in System Design, IT Infrastructure & Data-Driven Solutions</div>
+    <div class="highlight">Strong background in IT & Data Analysis</div>
+
+    <div class="cta">
+      <a class="btn primary" href="#contact">Contact Me</a>
+      <a class="btn" href="#projects">View Projects</a>
+    </div>
+    <p style="margin-top:14px;opacity:.85">Abu Dhabi, UAE</p>
+  </div>
+
+  <div class="hero-visual">
+    <div class="avatar">
+      <img src="Abdelrahman.png" alt="Abdelrahman Essmat profile photo"/>
+      <div class="ringDash"></div>
+    </div>
+    <div class="card3d" style="position:absolute;right:-10px;bottom:-20px">
+      <div class="big">AE</div>
+      <div class="stat">Systems Analyst</div>
+      <div class="stat">+35% visibility</div>
+      <div class="stat">98% SLA</div>
+    </div>
+  </div>
+</section>
+
+<!-- STORY -->
+<section>
+  <h2>My Story</h2>
+  <div class="desc">A mission, not just a career</div>
+
+  <div class="story">
+    <p>
+      My name is Abdelrahman Essmat, and my journey into the world of Business Information Systems (BIS) was never a mere academic choice or a search for a career path.
+      From the very beginning, I saw screens, codes, and systems not as cold, lifeless tools, but as powerful windows of opportunity to change human lives.
+    </p>
+    <p>
+      I hold a deep, unshakable belief: If technology does not make a human life easier, their pain less, and their day better—then it is a technology without a soul.
+      My path is driven by impact, not titles.
+    </p>
+    <p>
+      I studied, evolved, and pushed my limits—not to collect certificates, but to sharpen the ability to solve real problems for real people.
+      Every day I wake up with one goal: to be stronger and wiser than I was yesterday—for the solution I will build tomorrow.
+    </p>
+    <p>
+      I am not searching for a “job”; I am searching for a mission—where I can turn ideas into systems that simplify life, support people, and make the world more efficient and humane.
+      One system, one idea, one impact at a time.
+    </p>
+
+    <div class="quote">
+      “We are changing the world with technology.” — Bill Gates
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <h2>Skills</h2>
+  <div class="desc">Systems • IT • Data + Strong Soft Skills</div>
+
+  <div class="skill">Systems Analysis (SDLC, ERP)
+    <div class="bar"><div class="fill" data-w="92%"></div></div>
+  </div>
+  <div class="skill">IT Infrastructure & Networking
+    <div class="bar"><div class="fill" data-w="90%"></div></div>
+  </div>
+  <div class="skill">System Administration (Windows/Linux)
+    <div class="bar"><div class="fill" data-w="88%"></div></div>
+  </div>
+  <div class="skill">SQL & Data Analysis
+    <div class="bar"><div class="fill" data-w="86%"></div></div>
+  </div>
+  <div class="skill">Power BI / Tableau (Visualization)
+    <div class="bar"><div class="fill" data-w="85%"></div></div>
+  </div>
+  <div class="skill">Python (Data & Automation)
+    <div class="bar"><div class="fill" data-w="82%"></div></div>
+  </div>
+  <div class="skill">Cloud (Microsoft 365 / Azure AD)
+    <div class="bar"><div class="fill" data-w="90%"></div></div>
+  </div>
+  <div class="skill">Security Basics & Auditing
+    <div class="bar"><div class="fill" data-w="83%"></div></div>
+  </div>
+
+  <div class="skill">Problem Solving
+    <div class="bar"><div class="fill" data-w="95%"></div></div>
+  </div>
+  <div class="skill">Analytical Thinking
+    <div class="bar"><div class="fill" data-w="94%"></div></div>
+  </div>
+  <div class="skill">Communication
+    <div class="bar"><div class="fill" data-w="92%"></div></div>
+  </div>
+  <div class="skill">Adaptability
+    <div class="bar"><div class="fill" data-w="92%"></div></div>
+  </div>
+  <div class="skill">Time Management
+    <div class="bar"><div class="fill" data-w="90%"></div></div>
+  </div>
+  <div class="skill">Team Collaboration
+    <div class="bar"><div class="fill" data-w="91%"></div></div>
+  </div>
+
+  <div class="chips">
+    <div class="chip">Azure AD</div>
+    <div class="chip">Windows Server</div>
+    <div class="chip">Linux</div>
+    <div class="chip">macOS</div>
+    <div class="chip">Cloud</div>
+    <div class="chip">ERP</div>
+    <div class="chip">Data Modeling</div>
+    <div class="chip">Security</div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <h2>Experience</h2>
+  <div class="desc">Freelance across multiple companies (since May 2022)</div>
+
+  <div class="timeline">
+    <div class="t-item">
+      <h3>Freelance IT Support & Systems Analyst</h3>
+      <p>May 2022 – Present | UAE, Qatar, Egypt</p>
+      <ul>
+        <li>Worked with multiple companies as a freelance consultant</li>
+        <li>Analyzed systems and improved workflows</li>
+        <li>Built KPI dashboards (Power BI / SQL) improving visibility by 35%</li>
+        <li>Optimized infrastructure, reliability, and security</li>
+        <li>Maintained high SLA with strong problem-solving</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <h2>Projects</h2>
+  <div class="desc">Problems → Solutions → Impact</div>
+
+  <div class="grid">
+    <div class="p-card">
+      <h3>Inventory System Optimization</h3>
+      <p>Centralized tracking with SQL + Power BI to fix visibility gaps.</p>
+      <div class="tags">
+        <span class="tag">SQL</span><span class="tag">Power BI</span><span class="tag">Design</span>
+      </div>
+    </div>
+    <div class="p-card">
+      <h3>Process Automation</h3>
+      <p>Redesigned workflows and reduced manual effort by 50%.</p>
+      <div class="tags">
+        <span class="tag">Python</span><span class="tag">Analysis</span><span class="tag">Ops</span>
+      </div>
+    </div>
+    <div class="p-card">
+      <h3>Security Hardening</h3>
+      <p>Improved baseline security and reduced incident risk.</p>
+      <div class="tags">
+        <span class="tag">Security</span><span class="tag">Audit</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section id="edu">
+  <h2>Education</h2>
+  <div class="desc">Academic foundation</div>
+
+  <div class="c-card">
+    <b>Bachelor of Business Information Systems (BIS)</b><br/>
+    Misr University for Science and Technology (MUST)<br/>
+    GPA: 2.52
+  </div>
+
+  <div class="chips">
+    <div class="chip">Arabic (Native)</div>
+    <div class="chip">English (Professional)</div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <h2>Contact</h2>
+  <div class="desc">Let’s build something impactful</div>
+
+  <div class="cols">
+    <div>
+      <div class="c-card">Email: abdelrahmanessmaat@gmail.com</div>
+      <div class="c-card">Phone: +971 55 130 8289</div>
+      <div class="c-card">Location: Abu Dhabi, UAE</div>
+      <div class="c-card">Available Now</div>
+    </div>
+    <div class="ripples">
+      <div class="center">AE</div>
+      <div class="r"></div>
+      <div class="r"></div>
+      <div class="r"></div>
+    </div>
+  </div>
+</section>
+
+<script>
+/* loader */
+setTimeout(()=>{
+  const loader=document.getElementById('loader');
+  loader.classList.add('hide');
+  setTimeout(()=>loader.style.display='none',350);
+},2000);
+
+/* cursor */
+const c=document.querySelector('.cursor');
+const r=document.querySelector('.ring');
+addEventListener('mousemove',e=>{
+  c.style.left=e.clientX+'px';
+  c.style.top=e.clientY+'px';
+  r.style.left=(e.clientX-10)+'px';
+  r.style.top=(e.clientY-10)+'px';
+});
+
+/* particles */
+const cv=document.getElementById('bg');
+const ctx=cv.getContext('2d');
+let pts=[];
+
+function resizeCanvas(){
+  cv.width=innerWidth;
+  cv.height=innerHeight;
+  pts=[...Array(90)].map(()=>({
+    x:Math.random()*cv.width,
+    y:Math.random()*cv.height,
+    vx:(Math.random()-.5),
+    vy:(Math.random()-.5)
+  }));
+}
+
+resizeCanvas();
+
+function draw(){
+  ctx.clearRect(0,0,cv.width,cv.height);
+  pts.forEach(p=>{
+    p.x+=p.vx;
+    p.y+=p.vy;
+    if(p.x<0||p.x>cv.width)p.vx*=-1;
+    if(p.y<0||p.y>cv.height)p.vy*=-1;
+    ctx.fillStyle='#00f0ff';
+    ctx.fillRect(p.x,p.y,2,2);
+  });
+
+  for(let i=0;i<pts.length;i++){
+    for(let j=i+1;j<pts.length;j++){
+      const dx=pts[i].x-pts[j].x;
+      const dy=pts[i].y-pts[j].y;
+      const d=Math.hypot(dx,dy);
+      if(d<110){
+        ctx.strokeStyle='rgba(0,240,255,'+((1-d/110)*.25)+')';
+        ctx.beginPath();
+        ctx.moveTo(pts[i].x,pts[i].y);
+        ctx.lineTo(pts[j].x,pts[j].y);
+        ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(draw);
+}
+
+draw();
+addEventListener('resize',resizeCanvas);
+
+/* skill bars on view */
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.querySelectorAll('.fill').forEach(f=>{
+        f.style.width=f.dataset.w;
+      });
+      e.target.classList.add('show');
+    }
+  });
+},{threshold:.2});
+
+document.querySelectorAll('#skills, .t-item').forEach(el=>obs.observe(el));
+</script>
+
+</body>
+</html>
